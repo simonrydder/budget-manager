@@ -134,9 +134,11 @@ lines and transfers so it can be closed again.
 
 For budget month *B*:
 
-1. **Fixed expenses below zero** after last month's spending are topped up from General Savings
-   to their planned balance (at least zero), so money already saved for the next payment that an
-   unexpected payment took is put back, and the contributions still reach the amount in time.
+1. **Fixed expenses that paid more than planned** last month, or are below zero, are topped up
+   from General Savings back to their planned balance (at least zero). The contributions follow
+   the planned balance, so money already saved for the next payment that an unplanned payment
+   took would otherwise never be rebuilt. Above zero only what the unplanned payments took is
+   put back, so money returned to General Savings stays there.
    If the payment in a due month cost more than expected, the expected amount is raised to the
    real cost, unless it cost exactly two or more times as much: that is several payments in the
    month (a due date moved from the 1st to the last day of the month before).
@@ -149,7 +151,7 @@ For budget month *B*:
    date has passed get nothing.
    The *planned* balance assumes every payment cost what was expected, so actual deviations never
    change the contributions: the actual balance of a variable expense may go below zero or build
-   up, and a fixed expense below zero is handled by rule 1.
+   up, and a fixed expense that paid more than planned is handled by rule 1.
 3. **Transfer per account** = its contributions − interest that landed on it (+ top-ups).
 4. **NemKonto**: what it held after the last month-end, minus what was spent from it, plus the
    income, minus the transfers, is kept between the minimum X and maximum Y.
