@@ -134,7 +134,9 @@ lines and transfers so it can be closed again.
 
 For budget month *B*:
 
-1. **Fixed expenses below zero** after last month's spending are topped up from General Savings.
+1. **Fixed expenses below zero** after last month's spending are topped up from General Savings
+   to their planned balance (at least zero), so money already saved for the next payment that an
+   unexpected payment took is put back, and the contributions still reach the amount in time.
    If the payment in a due month cost more than expected, the expected amount is raised to the
    real cost, unless it cost exactly two or more times as much: that is several payments in the
    month (a due date moved from the 1st to the last day of the month before).

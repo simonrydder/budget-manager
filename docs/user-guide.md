@@ -319,7 +319,8 @@ What changed in each version is in [CHANGELOG.md](../CHANGELOG.md) and on the
 ## Questions
 
 **An expense is below zero. What do I do?**
-A fixed expense is topped up from General Savings at the next month-end by itself. A variable or
+A fixed expense is topped up from General Savings at the next month-end by itself, back to what
+it should hold by the plan, so its next payment is still covered in time. A variable or
 running expense is not: if it keeps happening, raise its amount, or top it up now on its edit
 page.
 

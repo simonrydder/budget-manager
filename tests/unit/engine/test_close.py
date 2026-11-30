@@ -206,6 +206,31 @@ def test_early_payment_is_topped_up_without_changing_the_amount():
     assert plan.lines[5].amount_after is None
 
 
+def test_unexpected_payment_is_topped_up_to_the_planned_balance():
+    """A payment the plan did not expect (one thought already paid) is refilled to what had been
+    saved for the next due date, so that payment is still covered in time."""
+    budget = household()
+    insurance = expense(5, 5418, date(2026, 3, 1), 12, name="Insurance")
+    budget.ledgers.append(insurance)
+    for _ in range(4):
+        apply_close(budget, plan_close(budget, income=kr(25000)))
+    insurance.spending[YearMonth(2025, 8)] = kr(5418)
+    plan = plan_close(budget, income=kr(25000))
+    line = plan.lines[5]
+    assert line.planned_before == 4 * kr(493)
+    assert line.balance_before == 4 * kr(493) - kr(5418)
+    assert line.topup == kr(5418)
+    assert line.balance_after == line.planned_before + line.contribution
+    assert line.amount_after is None
+    assert "was 3.446,00 below zero. 5.418,00 is taken" in plan.notices[0].message
+    assert_consistent(budget, plan)
+
+    apply_close(budget, plan)
+    while budget.month <= YearMonth(2026, 3):
+        apply_close(budget, plan_close(budget, income=kr(25000)))
+    assert insurance.balance_after_close(YearMonth(2026, 3)) >= kr(5418)
+
+
 def test_release_moves_money_to_general_savings_without_a_new_transfer():
     budget = household()
     disney = expense(9, 89, date(2025, 1, 5), end=date(2025, 4, 30), starting_balance=150)

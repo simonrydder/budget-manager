@@ -219,7 +219,10 @@ def plan_close(
             amount_before=expense.amount,
         )
         if expense.kind is Kind.FIXED and balance < 0:
-            line.topup_needed = -balance
+            # Back to what the plan expects it to hold, not just to zero: the contributions are
+            # worked out from the planned balance, so money the payment took that was meant for
+            # a later due date would otherwise never be rebuilt.
+            line.topup_needed = max(0, line.planned_before) - balance
             previous = ledger.lines.get(month - 1)
             spent = ledger.spending.get(month - 1, 0)
             paid = expense.schedule.due_in(month - 1)
@@ -348,8 +351,14 @@ def plan_close(
                 )
             )
         if line.topup and not line.topup_chosen and not line.funding_requested:
-            message = f"{name} was {format_amount(line.topup_needed)} below zero. "
-            message += f"{format_amount(line.topup)} is taken from General Savings."
+            message = f"{name} was {format_amount(-line.balance_before)} below zero. "
+            message += f"{format_amount(line.topup)} is taken from General Savings"
+            if line.topup_needed > -line.balance_before:
+                message += (
+                    f", so it holds the {format_amount(line.topup_needed + line.balance_before)}"
+                    " already saved for its next payment again"
+                )
+            message += "."
             if line.amount_after:
                 message += (
                     f" Its expected amount is raised from {format_amount(line.amount_before)}"
