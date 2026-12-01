@@ -438,9 +438,16 @@ def test_coming_up_is_only_short_when_the_month_ends_do_not_cover_it(client, bud
     # The car service has half now and gets the other half on 31 May.
     assert rows["Car service"]["status"] == ("ok", "on track")
 
-    # 1.000 of the car service money was used for something else: even the transfer is short.
+    # 1.000 of the car service money was used for something else: the month-end puts it back
+    # from General Savings, since the car service is a fixed expense.
     car = Expense.objects.get(name="Car service")
     SpendingEntry.objects.create(expense=car, month=date(2025, 5, 1), amount=100000)
+    with freeze_time("2025-05-20"):
+        rows = {row["expense"].name: row for row in client.get("/").context["upcoming"]}
+    assert rows["Car service"]["status"] == ("ok", "on track")
+
+    # A variable expense is not put back: even the transfer is short.
+    Expense.objects.filter(pk=car.pk).update(kind="variable")
     with freeze_time("2025-05-20"):
         page = client.get("/")
     rows = {row["expense"].name: row for row in page.context["upcoming"]}

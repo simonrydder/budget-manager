@@ -4,6 +4,17 @@ Every version merged into `prod`, newest first. The numbers follow
 [Semantic Versioning](https://semver.org/): fixes raise the last number, new features the
 middle one.
 
+## 1.13.2 (2026-11-30)
+
+- A fixed expense below zero was only topped up to zero, and one that stayed above zero not at
+  all. When a payment came that the plan did not expect (for example a yearly insurance thought
+  already paid), the money already saved for the next due date was lost, and the contributions,
+  which follow the plan, could not reach the amount in time. A fixed expense that paid more than
+  planned is now topped up from General Savings to what the plan expects it to hold, also when
+  it stayed above zero. Money returned to General Savings earlier stays there.
+- A fixed expense whose payment in its due month cost more than expected now gets its amount
+  raised also when it did not go below zero.
+
 ## 1.13.1 (2026-11-06)
 
 - History showed only what was spent on expenses, not what was spent from the NemKonto itself.

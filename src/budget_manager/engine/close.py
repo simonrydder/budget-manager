@@ -52,6 +52,7 @@ class LinePlan:
     contribution: int = 0
     expected_spend: int = 0
     topup_needed: int = 0
+    unplanned: int = 0  # what a fixed expense's payments cost beyond the plan last month
     topup_chosen: int = 0
     funding_requested: int = 0
     funding: int = 0
@@ -218,11 +219,25 @@ def plan_close(
             planned_before=ledger.planned_balance_before(month),
             amount_before=expense.amount,
         )
-        if expense.kind is Kind.FIXED and balance < 0:
-            line.topup_needed = -balance
-            previous = ledger.lines.get(month - 1)
-            spent = ledger.spending.get(month - 1, 0)
-            paid = expense.schedule.due_in(month - 1)
+        previous = ledger.lines.get(month - 1)
+        spent = ledger.spending.get(month - 1, 0)
+        paid = expense.schedule.due_in(month - 1)
+        if expense.kind is Kind.FIXED:
+            if previous:
+                planned_spend = previous.expected_spend
+            elif paid and month - 1 >= expense.opening:
+                planned_spend = expense.amount_on(paid)  # paid from the starting balance
+            else:
+                planned_spend = 0
+            line.unplanned = max(0, spent - planned_spend)
+            # Back to what the plan expects it to hold, not just to zero: the contributions are
+            # worked out from the planned balance, so money a payment took that was meant for a
+            # later due date would otherwise never be rebuilt. Above zero only what the
+            # unplanned payment took is put back, so money returned to General Savings stays
+            # there.
+            gap = max(0, max(0, line.planned_before) - balance)
+            line.topup_needed = gap if balance < 0 else min(line.unplanned, gap)
+        if line.unplanned:
             # A different first payment says nothing about the normal amount.
             usual = paid is None or expense.amount_on(paid) == expense.amount
             expected = previous.expected_spend if previous else 0
@@ -348,8 +363,22 @@ def plan_close(
                 )
             )
         if line.topup and not line.topup_chosen and not line.funding_requested:
-            message = f"{name} was {format_amount(line.topup_needed)} below zero. "
-            message += f"{format_amount(line.topup)} is taken from General Savings."
+            if line.balance_before < 0:
+                message = f"{name} was {format_amount(-line.balance_before)} below zero. "
+                message += f"{format_amount(line.topup)} is taken from General Savings"
+                if line.topup_needed > -line.balance_before:
+                    saved = line.topup_needed + line.balance_before
+                    message += (
+                        f", so it holds the {format_amount(saved)} already saved for its next"
+                        " payment again"
+                    )
+                message += "."
+            else:
+                message = (
+                    f"{name} paid {format_amount(line.unplanned)} more than planned. "
+                    f"{format_amount(line.topup)} is taken from General Savings, so its next "
+                    "payment is still covered in time."
+                )
             if line.amount_after:
                 message += (
                     f" Its expected amount is raised from {format_amount(line.amount_before)}"
@@ -376,6 +405,18 @@ def plan_close(
                     f"General Savings cannot cover {name}. It gets "
                     f"{format_amount(missing)} less than needed.",
                     missing,
+                    line.expense_id,
+                )
+            )
+    for line in lines.values():
+        if line.amount_after and not line.topup:
+            notices.append(
+                Notice(
+                    "info",
+                    "fixed_amount_raised",
+                    f"{names[line.expense_id]} cost {format_amount(line.amount_after)}. Its "
+                    f"expected amount is raised from {format_amount(line.amount_before)}.",
+                    line.amount_after,
                     line.expense_id,
                 )
             )
