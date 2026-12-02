@@ -183,6 +183,21 @@ def test_fixed_expense_below_zero_is_topped_up_and_its_amount_raised():
     assert budget.ledger(1).expense.amount == kr(10500)
 
 
+def test_two_payments_a_little_below_the_amount_are_not_a_price_rise():
+    """A loan drawn on the last bank day instead of the 1st: the month has two instalments,
+    each a little below the amount, so twice the amount is not met exactly."""
+    budget = rent_paid_more_than_expected()
+    budget.ledger(1).spending[APRIL] = 2 * kr(9999.59)
+    plan = plan_close(budget, income=kr(25000))
+    line = plan.lines[1]
+    assert line.amount_after is None
+    assert line.topup == 2 * kr(9999.59) - kr(10000)
+    assert line.contribution == kr(10000)
+
+    budget.ledger(1).spending[APRIL] = kr(20600)  # 3% more than two payments: a price rise
+    assert plan_close(budget, income=kr(25000)).lines[1].amount_after == kr(20600)
+
+
 def test_fixed_top_up_limited_by_general_savings():
     budget = rent_paid_more_than_expected(general_savings=200)
     plan = plan_close(budget, income=kr(18500))  # no surplus this month
