@@ -4,7 +4,7 @@ For budget month *B* the close happens on the last day of *B − 1*:
 
 1. Fixed expenses that went below zero during *B − 1* are topped up from General Savings, and
    their expected amount is raised to the real cost when the payment itself cost more (but not
-   for exactly two or more times the amount: that is several payments in the month).
+   for about two or more times the amount: that is several payments in the month).
 2. Every active expense gets its contribution for *B*.
 3. Each account receives the contributions of its expenses minus the interest that already
    landed on it (interest counts as if it had arrived on the NemKonto).
@@ -241,9 +241,12 @@ def plan_close(
             # A different first payment says nothing about the normal amount.
             usual = paid is None or expense.amount_on(paid) == expense.amount
             expected = previous.expected_spend if previous else 0
-            # Exactly two (or more) times the amount is two payments in the month, for example
-            # after the due date was moved from the 1st to the last day of the month before.
-            several = bool(expected) and spent % expected == 0
+            # Two (or more) times the amount is two payments in the month, for example after the
+            # due date was moved from the 1st to the last day of the month before. Payments that
+            # vary by a little (a loan's instalment) still count, so within 2% of a whole number
+            # of payments.
+            payments = round(spent / expected) if expected else 0
+            several = payments >= 2 and abs(spent - payments * expected) * 50 <= payments * expected
             if usual and expected and spent > expected and not several:
                 line.amount_after = spent if spent > expense.amount else None
         line.topup_chosen = topups.get(expense.id, 0)

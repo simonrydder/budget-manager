@@ -140,8 +140,8 @@ For budget month *B*:
    took would otherwise never be rebuilt. Above zero only what the unplanned payments took is
    put back, so money returned to General Savings stays there.
    If the payment in a due month cost more than expected, the expected amount is raised to the
-   real cost, unless it cost exactly two or more times as much: that is several payments in the
-   month (a due date moved from the 1st to the last day of the month before).
+   real cost, unless it cost about two or more times as much (within 2%): that is several
+   payments in the month (a due date moved from the 1st to the last day of the month before).
 2. **Contribution per expense**: each saving period (the transfers up to a payment) uses one
    fixed amount, `(amount − planned balance at the start of the period) / transfers in the
    period`, rounded up to whole units. The transfer is the same every month, so it can be a

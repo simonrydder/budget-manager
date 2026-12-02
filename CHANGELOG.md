@@ -4,6 +4,14 @@ Every version merged into `prod`, newest first. The numbers follow
 [Semantic Versioning](https://semver.org/): fixes raise the last number, new features the
 middle one.
 
+## 1.13.3 (2026-12-02)
+
+- Two payments in one month (after moving a due date from the 1st to the last bank day of the
+  month before) only counted as two payments when they cost exactly twice the amount. Two loan
+  instalments of 2.798,59 for an amount of 2.799 were taken for a price rise, so the amount and
+  the monthly contribution were doubled. Within 2% of a whole number of payments now counts as
+  several payments.
+
 ## 1.13.2 (2026-11-30)
 
 - A fixed expense below zero was only topped up to zero, and one that stayed above zero not at
